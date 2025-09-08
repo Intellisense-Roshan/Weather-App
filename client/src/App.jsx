@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import SearchBar from './components/SearchBar'
 import WeatherCard from './components/WeatherCard'
-import ForecastList from './components/ForecastList'  // Remove .jsx extension here
+import ForecastList from './components/ForecastList'
 import { CloudRain, Sun, Cloud, CloudSnow } from 'lucide-react'
+
+const API_KEY = import.meta.env.VITE_WEATHER_API_KEY || "2a8e670b69d17202d0e17dfe08778d78"
 
 function App() {
   const [weatherData, setWeatherData] = useState(null)
@@ -17,7 +19,9 @@ function App() {
 
     try {
       // Fetch current weather
-      const weatherResponse = await fetch(`/api/weather?city=${encodeURIComponent(city)}`)
+      const weatherResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`
+      )
       const weatherResult = await weatherResponse.json()
 
       if (!weatherResponse.ok) {
@@ -28,7 +32,9 @@ function App() {
       setLastSearchedCity(city)
 
       // Fetch 5-day forecast
-      const forecastResponse = await fetch(`/api/forecast?city=${encodeURIComponent(city)}`)
+      const forecastResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`
+      )
       const forecastResult = await forecastResponse.json()
 
       if (forecastResponse.ok) {
@@ -96,13 +102,13 @@ function App() {
         {/* Weather Data */}
         {weatherData && !loading && !error && (
           <div className="space-y-8">
-            <WeatherCard 
-              data={weatherData} 
+            <WeatherCard
+              data={weatherData}
               icon={getWeatherIcon(weatherData.weather[0].main)}
             />
             {forecastData && (
-              <ForecastList 
-                data={forecastData} 
+              <ForecastList
+                data={forecastData}
                 getWeatherIcon={getWeatherIcon}
               />
             )}
